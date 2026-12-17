@@ -22,11 +22,8 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                echo 'Checking Python version...'
-                bat "\"${PYTHON}\" --version"
-
-                echo 'Checking Python application syntax...'
-                bat "\"${PYTHON}\" -m py_compile app.py"
+                echo 'Running Python application...'
+                bat "\"${PYTHON}\" app.py"
             }
         }
 
@@ -40,7 +37,7 @@ pipeline {
 
         stage('4. Push Image to Registry') {
             steps {
-                echo 'Pushing Docker image to local registry...'
+                echo 'Pushing Docker image to registry...'
 
                 bat "\"${DOCKER}\" push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
             }
@@ -51,14 +48,15 @@ pipeline {
         success {
             echo "Pipeline succeeded!"
             echo "Docker Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "Image successfully pushed to local registry."
         }
 
         failure {
-            echo 'Pipeline failed! Check Jenkins Console Output.'
+            echo "Pipeline failed! Please check Jenkins Console Output."
         }
 
         always {
-            echo 'Jenkins Pipeline execution completed.'
+            echo "Jenkins Pipeline execution completed."
         }
     }
 }
